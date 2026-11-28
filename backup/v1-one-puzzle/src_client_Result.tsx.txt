@@ -1,0 +1,86 @@
+// The result card: did you save Mama T, what were the traps, what next.
+import { exitExpandedMode } from '@devvit/web/client';
+import { MAX_TRIES, type GameState } from '../shared/api';
+import { MamaT } from './MamaT';
+
+const Confetti = () => (
+  <div aria-hidden="true" className="pointer-events-none fixed inset-0">
+    {Array.from({ length: 28 }, (_, i) => (
+      <span
+        key={i}
+        className="confetti"
+        style={{
+          left: `${(i * 37) % 100}%`,
+          animationDelay: `${(i % 7) * 0.12}s`,
+          backgroundColor: ['#FFD23F', '#2EE6C5', '#FF7A85', '#FFFFFF'][i % 4],
+        }}
+      />
+    ))}
+  </div>
+);
+
+export const Result = ({ game }: { game: GameState }) => {
+  const won = game.status === 'won';
+  const triesUsed = MAX_TRIES - game.triesLeft;
+  const found = game.reveal?.filter((item) => item.found).length ?? 0;
+
+  return (
+    <main className="mx-auto flex h-dvh w-full max-w-md flex-col overflow-y-auto px-3 py-3 text-center short:py-1">
+      {won && <Confetti />}
+      {/* "my-auto" keeps the card in the middle of tall screens */}
+      <div className="my-auto flex w-full flex-col items-center gap-2 short:gap-1">
+        <MamaT
+          happy={won}
+          className="pop h-[14dvh] max-h-28 min-h-16 shrink-0 short:hidden"
+        />
+        <h1 className="text-2xl font-extrabold text-[#FFD23F]">
+          {won ? 'You saved Mama T!' : 'Mama T pressed SEND!'}
+        </h1>
+        <p className="text-sm font-bold">
+          {won
+            ? `Solved in ${triesUsed} of ${MAX_TRIES} tries.`
+            : `You found ${found} of 3 traps. Now you know all of them.`}
+        </p>
+
+        <ul className="flex w-full flex-col gap-1.5 text-left">
+          {game.reveal?.map((item) => (
+            <li
+              key={item.lock}
+              className={`rounded-xl border-2 bg-[#1E0F4F] px-3 py-1.5 ${item.found ? 'border-[#2EE6C5]' : 'border-[#FF7A85]'}`}
+            >
+              <p className="text-sm font-extrabold">
+                <span className="text-[#FFD23F]">{item.lock}</span> “{item.text}
+                ”{' '}
+                <span className="sr-only">
+                  {item.found ? '(you found it)' : '(you missed it)'}
+                </span>
+                <span aria-hidden="true">{item.found ? '✅' : '❌'}</span>
+              </p>
+              <p className="text-xs text-[#C9B6FF]">{item.reason}</p>
+            </li>
+          ))}
+        </ul>
+
+        <p className="mt-2 text-sm font-bold short:mt-0">
+          What would you tell Mama T? Comment below.
+        </p>
+        <p className="text-xs text-[#C9B6FF]">
+          No spoilers, and never post real bank details.
+        </p>
+        <button
+          type="button"
+          onClick={(e) => {
+            try {
+              exitExpandedMode(e.nativeEvent);
+            } catch (err) {
+              console.error('Already on the post', err);
+            }
+          }}
+          className="mb-1 h-12 shrink-0 short:h-10 cursor-pointer rounded-full bg-[#FFD23F] px-8 text-lg font-extrabold text-[#1E0F4F] shadow-[0_5px_0_#C28A00] active:translate-y-1 active:shadow-[0_1px_0_#C28A00]"
+        >
+          GO TO COMMENTS
+        </button>
+      </div>
+    </main>
+  );
+};

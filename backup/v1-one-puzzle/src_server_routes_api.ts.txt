@@ -1,0 +1,68 @@
+import { Hono } from 'hono';
+import { context, redis } from '@devvit/web/server';
+import type { ErrorResponse, GameState } from '../../shared/api';
+import {
+  applyGuess,
+  isValidGuess,
+  readProgress,
+  toGameState,
+} from '../core/game';
+import { puzzle } from '../core/puzzle';
+
+export const api = new Hono();
+
+const error = (message: string): ErrorResponse => ({ type: 'error', message });
+
+// Where one player's progress on one post is saved.
+const progressKey = () => {
+  const { postId, userId } = context;
+  return postId && userId ? `progress:${postId}:${userId}` : null;
+};
+
+const LOGIN_MESSAGE = 'Log in to Reddit to play.';
+
+// Sends the player's game when the screen opens.
+api.get('/game', async (c) => {
+  const key = progressKey();
+  if (!key) return c.json(error(LOGIN_MESSAGE), 401);
+
+  try {
+    const progress = readProgress(await redis.get(key));
+    return c.json<GameState>(toGameState(progress, puzzle));
+  } catch (err) {
+    console.error('Could not load the game:', err);
+    return c.json(error('The game did not load. Try again.'), 500);
+  }
+});
+
+// Checks one turn of the keys.
+api.post('/guess', async (c) => {
+  const key = progressKey();
+  if (!key) return c.json(error(LOGIN_MESSAGE), 401);
+
+  try {
+    const body: { picks?: unknown } = await c.req.json();
+    const { picks } = body;
+    if (!isValidGuess(picks, puzzle)) {
+      return c.json(error('Pick a different tile for each lock.'), 400);
+    }
+
+    // "watch" stops two quick taps from both being counted.
+    const transaction = await redis.watch(key);
+    const before = readProgress(await redis.get(key));
+    const after = applyGuess(before, picks, puzzle);
+    const value = JSON.stringify(after);
+    await transaction.multi();
+    await transaction.set(key, value);
+    await transaction.exec();
+
+    // Only show a result that was really saved.
+    if ((await redis.get(key)) !== value) {
+      return c.json(error('That turn did not save. Try again.'), 409);
+    }
+    return c.json<GameState>(toGameState(after, puzzle));
+  } catch (err) {
+    console.error('Could not check the guess:', err);
+    return c.json(error('That turn did not save. Try again.'), 500);
+  }
+});

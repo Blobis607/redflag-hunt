@@ -1,0 +1,32 @@
+// The puzzle. This file runs only on the server, so players cannot read
+// the answers. All messages here are made up.
+
+export type Puzzle = {
+  tiles: string[];
+  // One answer per lock, in order: BAIT, RUSH, GRAB.
+  answers: { lock: string; tile: number; reason: string }[];
+};
+
+export const puzzle: Puzzle = {
+  // Tiles are numbered from 0, left to right, top to bottom.
+  tiles: [
+    'Dear Madam',
+    'You’ve got ₦50,000!',
+    'Ref: GD-204',
+    'Send your BVN',
+    'Our office opens Monday',
+    'God bless your family',
+    'From Grant Desk',
+    'Only 1 hour left!',
+    'Please keep this text',
+  ],
+  answers: [
+    { lock: 'BAIT', tile: 1, reason: 'Surprise money pulls you in.' },
+    { lock: 'RUSH', tile: 7, reason: 'Hurry stops you from checking.' },
+    {
+      lock: 'GRAB',
+      tile: 3,
+      reason: 'BVN is a private bank ID number. Never send it.',
+    },
+  ],
+};

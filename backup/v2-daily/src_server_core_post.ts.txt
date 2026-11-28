@@ -1,0 +1,19 @@
+import { reddit } from '@devvit/web/server';
+import type { PostInfo } from '../../shared/api';
+import { puzzleForDate, todayUtc } from './puzzle';
+
+// Makes today's puzzle post. The post remembers its puzzle and date,
+// so yesterday's post keeps yesterday's puzzle.
+export const createPost = async () => {
+  const date = todayUtc();
+  const info: PostInfo = { puzzleId: puzzleForDate(date).id, date };
+  const day = new Date(`${date}T00:00:00Z`).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  });
+  return await reddit.submitCustomPost({
+    title: `Red Flag Hunt (${day}): Can you save Mama T?`,
+    postData: info,
+  });
+};

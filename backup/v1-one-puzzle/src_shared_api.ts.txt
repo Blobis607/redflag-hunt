@@ -1,0 +1,38 @@
+// Messages sent between the game screen and the server.
+// The answers are NOT in this file. They stay on the server.
+
+export const MAX_TRIES = 3;
+
+export const LOCKS = [
+  { name: 'BAIT', hint: 'What tempts her' },
+  { name: 'RUSH', hint: 'What hurries her' },
+  { name: 'GRAB', hint: 'What they take' },
+];
+
+export type Reveal = {
+  lock: string;
+  text: string;
+  reason: string;
+  found: boolean;
+};
+
+export type GameState = {
+  type: 'game';
+  tiles: string[];
+  // For each lock: the tile that opened it, or null if it is still shut.
+  slots: (number | null)[];
+  triesLeft: number;
+  status: 'playing' | 'won' | 'lost';
+  // Sent only after the game ends.
+  reveal: Reveal[] | null;
+};
+
+export type GuessRequest = {
+  // The tile chosen for each lock, in order: BAIT, RUSH, GRAB.
+  picks: number[];
+};
+
+export type ErrorResponse = {
+  type: 'error';
+  message: string;
+};

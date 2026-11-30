@@ -109,6 +109,14 @@ export const toGameState = (
   const status = getStatus(progress);
   const text = (tile: number) => withName(puzzle.tiles[tile] ?? '', name);
   const ended = status !== 'playing';
+  // After a wrong try, Mama T hints at one lock that is still shut.
+  const shut = puzzle.answers.flatMap((_, i) =>
+    progress.solved[i] ? [] : [i]
+  );
+  const hintLock =
+    !ended && progress.triesUsed > 0 && shut.length > 0
+      ? shut[(progress.triesUsed - 1) % shut.length]
+      : undefined;
   return {
     type: 'game',
     tiles: order.map(text),
@@ -116,6 +124,10 @@ export const toGameState = (
       progress.solved[i] ? order.indexOf(answer.tile) : null
     ),
     triesLeft: MAX_TRIES - progress.triesUsed,
+    hint:
+      hintLock === undefined
+        ? null
+        : `${puzzle.answers[hintLock]?.lock ?? ''}: ${puzzle.hints[hintLock] ?? ''}`,
     status,
     reveal: ended
       ? puzzle.answers.map((answer, i) => ({

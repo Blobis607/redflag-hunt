@@ -30,6 +30,8 @@ export type GameState = {
   // For each lock: the tile that opened it, or null if it is still shut.
   slots: (number | null)[];
   triesLeft: number;
+  // Mama T's hint after a wrong try (only while playing).
+  hint: string | null;
   status: 'playing' | 'won' | 'lost';
   // Sent only after the game ends.
   reveal: Reveal[] | null;

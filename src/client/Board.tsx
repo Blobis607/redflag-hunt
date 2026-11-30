@@ -79,6 +79,11 @@ export const Board = ({ game, error, busy, onGuess }: BoardProps) => {
           className={`rounded-2xl bg-white px-3 py-2 text-sm font-extrabold text-[#1E0F4F] ${game.triesLeft < MAX_TRIES ? 'shake' : ''}`}
         >
           {SPEECH[game.triesLeft]}
+          {game.hint && (
+            <span className="mt-0.5 block text-xs leading-snug font-bold text-[#3A1D8F]">
+              💡 Hint for {game.hint}
+            </span>
+          )}
         </p>
       </div>
 
